@@ -2,6 +2,9 @@
 const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ['sql.js'],
+    outputFileTracingIncludes: {
+      '/*': ['./node_modules/sql.js/dist/**/*', './data/**/*'],
+    },
   },
   webpack: (config, { isServer }) => {
     if (isServer) {
