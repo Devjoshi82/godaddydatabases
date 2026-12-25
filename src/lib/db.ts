@@ -6,6 +6,7 @@ import { seedExtraServicesIfMissing } from './extra-services-seed';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const DB_PATH = path.join(DATA_DIR, 'godaddy.sqlite');
+const TMP_DB_PATH = path.join('/tmp', 'godaddy.sqlite');
 
 let sqlPromise: Promise<SqlJsStatic> | null = null;
 let dbInstance: Database | null = null;
@@ -317,13 +318,28 @@ function createSchema(db: Database) {
 
 export function saveDb() {
   if (!dbInstance) return;
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
   const data = dbInstance.export();
-  const tempPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tempPath, Buffer.from(data));
-  fs.renameSync(tempPath, DB_PATH);
+  const buffer = Buffer.from(data);
+
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tempPath = `${DB_PATH}.tmp`;
+    fs.writeFileSync(tempPath, buffer);
+    fs.renameSync(tempPath, DB_PATH);
+    return;
+  } catch {
+    // Vercel serverless filesystem is read-only; fall back to /tmp
+  }
+
+  try {
+    const tempPath = `${TMP_DB_PATH}.tmp`;
+    fs.writeFileSync(tempPath, buffer);
+    fs.renameSync(tempPath, TMP_DB_PATH);
+  } catch {
+    // Keep database in memory if even /tmp is unavailable
+  }
 }
 
 export async function getDb(): Promise<Database> {
@@ -332,12 +348,12 @@ export async function getDb(): Promise<Database> {
 
   initPromise = (async () => {
     const SQL = await getSql();
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
 
     let db: Database;
-    if (fs.existsSync(DB_PATH)) {
+    if (fs.existsSync(TMP_DB_PATH)) {
+      const fileBuffer = fs.readFileSync(TMP_DB_PATH);
+      db = new SQL.Database(fileBuffer);
+    } else if (fs.existsSync(DB_PATH)) {
       const fileBuffer = fs.readFileSync(DB_PATH);
       db = new SQL.Database(fileBuffer);
     } else {
