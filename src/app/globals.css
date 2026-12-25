@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-midnight: #1a1a2e;
+  --brand-deep: #16213e;
+  --brand-blue: #0f3460;
+  --brand-gold: #efc07b;
+  --bg-canvas: #F6F7FA;
+  --bg-white: #FFFFFF;
+  --bg-soft: #EEF1F6;
+  --ink-primary: #1a1a2e;
+  --ink-body: #2D3748;
+  --ink-secondary: #64748B;
+  --border-color: #E2E6EE;
+}
+
+html {
+  background-color: #F6F7FA;
+  color: #2D3748;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #F6F7FA;
+  color: #2D3748;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+*:focus-visible {
+  outline: 2px solid #0f3460;
+  outline-offset: 2px;
+}
+
+@keyframes dotPulse {
+  0%, 80%, 100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.dot-1 {
+  animation: dotPulse 1.4s infinite ease-in-out both;
+  animation-delay: -0.32s;
+}
+.dot-2 {
+  animation: dotPulse 1.4s infinite ease-in-out both;
+  animation-delay: -0.16s;
+}
+.dot-3 {
+  animation: dotPulse 1.4s infinite ease-in-out both;
+  animation-delay: 0s;
+}
+
+@keyframes indeterminateSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.indeterminate-bar {
+  width: 35%;
+  animation: indeterminateSlide 1.6s infinite ease-in-out;
+}
+
+@media print {
+  body {
+    background-color: #FFFFFF !important;
+  }
+  header,
+  footer {
+    display: none !important;
+  }
+}
